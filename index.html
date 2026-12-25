@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Battle OP — Tournament Arena</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1020;--panel:#141d31;--panel2:#1b2942;--line:#2a3955;--text:#f7f8fc;--muted:#9ba9c2;--orange:#ff7a18;--green:#36d399;--red:#fb6474}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172747 0,#0b1020 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;font-weight:750;background:var(--orange);color:#17100a}button.secondary{background:#263653;color:white;border:1px solid var(--line)}button.danger{background:#542532;color:#ffdce1;border:1px solid #8a3c4d}button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1100px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff9b39,#ef4e17);display:grid;place-items:center;font-size:24px;font-weight:1000;color:#1a1009}.brand h1{font-size:22px;margin:0;letter-spacing:1px}.brand small{color:var(--muted);letter-spacing:2px}.pill{font-size:11px;border:1px solid var(--line);padding:6px 9px;border-radius:30px;color:#c6d2e7}
+.hero{padding:28px;border:1px solid #344461;border-radius:22px;background:linear-gradient(120deg,#1d3454,#172039 60%,#38241d);margin-bottom:18px}.hero h2{font-size:clamp(27px,5vw,43px);margin:9px 0}.hero p{color:#c3cfe1;max-width:600px;line-height:1.5}.eyebrow{color:#ffae70;font-size:12px;font-weight:900;letter-spacing:2px}
+.tabs,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button,.filters button{background:#18243a;color:#cbd6e8;border:1px solid var(--line)}.tabs button.active,.filters button.active{background:var(--orange);color:#1b1008;border-color:var(--orange)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}.card,.panel{background:linear-gradient(160deg,#17243a,#111a2b);border:1px solid var(--line);border-radius:17px;padding:16px}.card{display:flex;flex-direction:column;gap:10px}.card h3{margin:0;font-size:18px}.muted{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;font-weight:850;border-radius:30px;padding:5px 8px;background:#273752;color:#cbd8ed}.tag.live{background:#51242f;color:#ffb8c1}.tag.open{background:#153f37;color:#9af0d0}.tag.done{background:#343b50;color:#cbd2e2}
+input,select,textarea{width:100%;background:#0d1627;border:1px solid #34445f;color:white;padding:11px 12px;border-radius:10px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--orange)}label{display:block;color:#c4d0e2;font-size:13px;margin:10px 0 6px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}.sectionhead h2{font-size:21px;margin:0}.hidden{display:none!important}.notice{padding:12px;border-radius:12px;background:#2b2630;border:1px solid #5b4939;color:#ffe1c5;font-size:13px;line-height:1.5}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
+.modalback{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:5}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#111b2d;border:1px solid #40516f;border-radius:20px;padding:20px;box-shadow:0 20px 70px #0009}.modal h2{margin-top:0}.close{float:right;background:#263653;color:white;padding:7px 11px}.footer{text-align:center;color:#72819a;font-size:12px;padding:25px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:13px;background:#101a2b;border:1px solid var(--line);border-radius:13px}.stat b{font-size:23px;display:block}.small{font-size:12px}
+@media(max-width:550px){.wrap{padding:12px}.hero{padding:20px}.top{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}.top .pill{display:none}}
+
+.profile-card{display:grid;grid-template-columns:76px 1fr;gap:15px;align-items:center;padding:18px;background:#101a2b;border:1px solid var(--line);border-radius:16px}
+.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff7a18,#8b3cff);font-size:30px;font-weight:900;color:white}
+.profile-info h3{margin:0 0 5px}.profile-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.bottom-nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(680px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#0c1425f5;border:1px solid #2a3955;border-bottom:0;border-radius:18px 18px 0 0;z-index:10;backdrop-filter:blur(12px)}
+.bottom-nav button{background:transparent;color:#9ba9c2;padding:9px 4px;font-size:12px;border-radius:11px}
+.bottom-nav button.active{background:#263653;color:#fff}
+body{padding-bottom:82px}
+@media(max-width:550px){.profile-meta{grid-template-columns:1fr 1fr 1fr}.bottom-nav button{font-size:11px;padding:8px 2px}}
+.linkbtn{background:transparent;color:#ff8a1f;padding:4px 0;font-size:13px;font-weight:700;text-decoration:underline;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">⚔</div><div><h1>BATTLE <span style="color:var(--orange)">OP</span></h1><small>FREE FIRE TOURNAMENT ARENA</small></div></div>
+ <span class="pill">BETA • DEMO BUILD</span>
+</header>
+<section class="hero">
+ <div class="eyebrow">YOUR ARENA. YOUR SKILLS. YOUR VICTORY.</div>
+ <h2>PLAY. COMPETE. <span style="color:var(--orange)">WIN.</span></h2>
+ <p>Find tournaments, choose your game mode and compete with other players. The first Battle OP demo is focused on free-entry community tournaments.</p>
+ <button onclick="document.querySelector('#tournaments').scrollIntoView({behavior:'smooth'})">Explore tournaments ↓</button>
+</section>
+<div id="authbar" class="panel">
+ <div class="row"><div><b id="welcome">Welcome, Player</b><div class="muted small" id="accountline">Sign in to save your player profile online.</div></div><button class="secondary" id="authbtn" onclick="openAuth()">Register / Sign in</button></div>
+</div>
+<div class="sectionhead"><h2>Live Arena</h2><span class="tag live">● LIVE</span></div>
+<div id="live" class="grid"></div>
+<div id="tournaments">
+ <div class="sectionhead"><h2>All Matches</h2><span class="muted small" id="count"></span></div>
+ <div class="filters" id="modefilters">
+  <button class="active" data-mode="All">All Matches</button><button data-mode="Lonewolf">Lonewolf</button><button data-mode="Clash Squad">Clash Squad</button><button data-mode="Battle Royale">Battle Royale</button>
+ </div>
+ <div class="filters" id="statusfilters"><button class="active" data-status="All">All</button><button data-status="LIVE">Live</button><button data-status="UPCOMING">Upcoming</button><button data-status="COMPLETED">Completed</button></div>
+ <div id="matches" class="grid"></div>
+</div>
+<section id="playerarea" class="panel hidden" style="margin-top:22px">
+ <div class="sectionhead"><h2>My Registrations</h2></div><div id="myjoins" class="muted">No registrations yet.</div>
+</section>
+<section id="adminarea" class="panel hidden" style="margin-top:22px">
+ <div class="sectionhead"><div><h2>Admin Dashboard</h2><div class="muted small">Tournament management</div></div><span class="tag open">ADMIN</span></div>
+ <div class="notice">Firebase email/password sign-in and Firestore are connected. Publish the supplied Firestore Security Rules before use. Payment collection is not included.</div>
+ <div class="stats" style="margin:14px 0"><div class="stat"><b id="statTotal">0</b><span class="muted small">Tournaments</span></div><div class="stat"><b id="statLive">0</b><span class="muted small">Live</span></div><div class="stat"><b id="statPlayers">0</b><span class="muted small">Registrations</span></div></div>
+ <h3>Create / Edit Tournament</h3>
+ <form id="matchform">
+  <input type="hidden" id="editid">
+  <div class="formgrid">
+   <div><label>Tournament name</label><input id="mname" required placeholder="e.g. Lonewolf Showdown"></div>
+   <div><label>Game mode</label><select id="mmode"><option>Lonewolf</option><option>Clash Squad</option><option>Battle Royale</option></select></div>
+   <div><label>Match status</label><select id="mstatus"><option>UPCOMING</option><option>LIVE</option><option>COMPLETED</option></select></div>
+   <div><label>Format</label><select id="mformat"><option>1v1</option><option>4v4</option><option>Solo</option><option>Duo</option><option>Squad</option></select></div>
+   <div><label>Match date & time</label><input id="mtime" type="datetime-local"></div>
+   <div><label>Player slots</label><input id="mslots" type="number" min="2" max="100" value="16"></div>
+   <div><label>Entry fee (display only)</label><input id="mfee" type="number" min="0" step="1" value="0" placeholder="0 = Free"></div>
+   <div><label>Prize details</label><input id="mprize" placeholder="Optional prize information"></div>
+   <div><label>Room ID (keep private until match)</label><input id="mroom" placeholder="Optional"></div>
+   <div><label>Room password (keep private until match)</label><input id="mpass" placeholder="Optional"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button type="submit">Save tournament</button><button type="button" class="secondary" onclick="resetForm()">Clear</button></div>
+ </form>
+ <h3 style="margin-top:24px">Manage tournaments</h3><div id="adminlist"></div>
+</section>
+
+<section id="profilepage" class="panel" style="margin-top:22px">
+ <div class="sectionhead"><div><h2>My Profile</h2><div class="muted small">Your Battle OP player account</div></div><span class="tag open">PLAYER</span></div>
+ <div id="profilecontent"></div>
+</section>
+<div class="footer">BATTLE OP • DEMO BUILD • Not affiliated with Garena / Free Fire.</div>
+
+</div>
+
+<div id="modalroot"></div>
+<nav class="bottom-nav" aria-label="Bottom navigation">
+ <button class="active" data-target="top">⌂<br>Home</button>
+ <button data-target="tournaments">⚔<br>Matches</button>
+ <button data-target="playerarea">▣<br>My Matches</button>
+ <button data-target="profilepage">●<br>Profile</button>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {"apiKey": "AIzaSyCCDPpZti3yWAZEquYiwKZ7Ur066LIBZY8", "authDomain": "battle-op-bda17.firebaseapp.com", "projectId": "battle-op-bda17", "storageBucket": "battle-op-bda17.firebasestorage.app", "messagingSenderId": "1072355317361", "appId": "1:1072355317361:web:8b6f2ab27254f8bd0bedd0", "measurementId": "G-XVLK5Z60WE"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(); const db=firebase.firestore(); let cloudReady=false;
+const ADMIN_EMAIL='adityarehan739@gmail.com';
+const starter=[
+{id:'demo1',name:'Solo Showdown',mode:'Lonewolf',status:'LIVE',format:'1v1',slots:16,joined:12,fee:'FREE',prize:'Demo community event',time:'',room:'',pass:''},
+{id:'demo2',name:'Clutch Masters',mode:'Clash Squad',status:'UPCOMING',format:'4v4',slots:8,joined:6,fee:'FREE',prize:'',time:'',room:'',pass:''},
+{id:'demo3',name:'Survival Kings',mode:'Battle Royale',status:'UPCOMING',format:'Squad',slots:48,joined:32,fee:'FREE',prize:'',time:'',room:'',pass:''},
+{id:'demo4',name:'Lonewolf Pro',mode:'Lonewolf',status:'COMPLETED',format:'1v1',slots:16,joined:16,fee:'FREE',prize:'Demo event completed',time:'',room:'',pass:''}
+];
+let matches=JSON.parse(localStorage.getItem('bo_matches')||'null')||starter;
+let user=JSON.parse(localStorage.getItem('bo_user')||'null');
+let selectedMode='All',selectedStatus='All';
+const save=()=>{
+ localStorage.setItem('bo_matches',JSON.stringify(matches));
+ if(cloudReady && auth.currentUser && auth.currentUser.email===ADMIN_EMAIL){
+  matches.forEach(m=>db.collection('matches').doc(String(m.id)).set({
+   id:String(m.id),name:m.name,mode:m.mode,status:m.status,format:m.format,
+   time:m.time||'',slots:Number(m.slots||0),joined:Number(m.joined||0),
+   fee:Number(m.fee||0),prize:m.prize||''
+  },{merge:true}).catch(e=>console.error('Match sync failed',e)));
+ }
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statusTag=s=>`<span class="tag ${s==='LIVE'?'live':s==='UPCOMING'?'open':'done'}">${s}</span>`;
+function card(m){return `<article class="card"><div class="row">${statusTag(m.status)}<span class="muted small">${esc(m.mode)}</span></div><h3>${esc(m.name)}</h3><div class="muted small">${esc(m.format)} • ${m.joined||0}/${m.slots} slots</div><div class="row"><span class="muted small">${m.time?new Date(m.time).toLocaleString():'Schedule to be announced'}</span><b style="color:#ffffff">${Number(m.fee||0)===0?'FREE':'Entry ₹'+Number(m.fee)}</b></div><div class="row"><span class="muted small">Prize Pool</span><b style="color:var(--green)">${esc(m.prize||'Not announced')}</b></div><button onclick="details('${m.id}')">View details</button></article>`}
+function render(){
+ const live=matches.filter(m=>m.status==='LIVE');document.querySelector('#live').innerHTML=live.length?live.map(card).join(''):'<div class="empty">No live tournaments right now.</div>';
+ const list=matches.filter(m=>(selectedMode==='All'||m.mode===selectedMode)&&(selectedStatus==='All'||m.status===selectedStatus));
+ document.querySelector('#matches').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No tournaments found for this filter.</div>';document.querySelector('#count').textContent=list.length+' tournaments';
+ document.querySelector('#modefilters').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mode===selectedMode));
+ document.querySelector('#statusfilters').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.status===selectedStatus));
+ document.querySelector('#playerarea').classList.toggle('hidden',!user);
+ document.querySelector('#adminarea').classList.toggle('hidden',!user||user.email!==ADMIN_EMAIL);
+ document.querySelector('#welcome').textContent=user?'Welcome, '+user.name:'Welcome, Player';
+ document.querySelector('#accountline').textContent=user?user.email:'Sign in to save your player profile online.';
+ document.querySelector('#authbtn').textContent=user?'Sign out':'Register / Sign in';
+ if(user){let ids=user.joins||[];document.querySelector('#myjoins').innerHTML=ids.length?matches.filter(m=>ids.includes(m.id)).map(m=>`<p>${esc(m.name)} — ${statusTag(m.status)}</p>`).join(''):'No registrations yet.'}
+
+ const profile=document.querySelector('#profilecontent');
+ if(profile){
+  if(user){
+   const joins=(user.joins||[]).length;
+   const initials=(user.name||'P').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+   profile.innerHTML=`<div class="profile-card"><div class="avatar">${esc(initials||'P')}</div><div class="profile-info"><h3>${esc(user.name||'Player')}</h3><div class="muted small">${esc(user.email||'')}</div><div class="muted small">Free Fire UID: ${esc(user.uid||'Not added')}</div></div></div>
+    <div class="profile-meta"><div class="stat"><b>${joins}</b><span class="muted small">Joined</span></div><div class="stat"><b>${matches.length}</b><span class="muted small">Tournaments</span></div><div class="stat"><b>${matches.filter(m=>m.status==='COMPLETED'&&(user.joins||[]).includes(m.id)).length}</b><span class="muted small">Completed</span></div></div>
+    <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="secondary" onclick="editProfile()">Edit Profile</button><button class="danger" onclick="logoutProfile()">Logout</button></div>`;
+  }else{
+   profile.innerHTML=`<div class="empty">You are not signed in yet.</div><button onclick="openAuth()">Register / Sign in</button>`;
+  }
+ }
+
+ document.querySelector('#statTotal').textContent=matches.length;document.querySelector('#statLive').textContent=live.length;document.querySelector('#statPlayers').textContent=matches.reduce((a,m)=>a+(m.joined||0),0);
+ document.querySelector('#adminlist').innerHTML=matches.length?matches.map(m=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(m.name)}</b><div class="muted small">${esc(m.mode)} • ${m.status}</div></div><div class="row"><button class="secondary" onclick="editMatch('${m.id}')">Edit</button><button class="danger" onclick="deleteMatch('${m.id}')">Delete</button></div></div>`).join(''):'<div class="empty">No tournaments created.</div>';
+}
+document.querySelectorAll('#modefilters button').forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;render()});
+document.querySelectorAll('#statusfilters button').forEach(b=>b.onclick=()=>{selectedStatus=b.dataset.status;render()});
+function openAuth(){
+ if(auth.currentUser){if(confirm('Sign out?'))auth.signOut();return}
+ document.querySelector('#modalroot').innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">✕</button><h2>Battle OP Account</h2><p class="muted small">Register or sign in using Firebase Authentication.</p><div class="tabs"><button type="button" id="regtab" class="active" onclick="setAuthMode('register')">Register</button><button type="button" id="logtab" onclick="setAuthMode('login')">Login</button></div><form id="authform"><div id="namefield"><label>Player name</label><input id="pname" placeholder="Your player name"></div><div id="uidfield"><label>Free Fire UID</label><input id="puid" placeholder="Your game UID"></div><label>Email address</label><input id="pemail" type="email" required placeholder="you@example.com"><label>Password</label><input id="ppassword" type="password" required minlength="6" placeholder="At least 6 characters"><div style="text-align:right;margin-top:8px"><button type="button" class="linkbtn" onclick="forgotPassword()">Forgot Password?</button></div><button id="authsubmit" style="width:100%;margin-top:16px">Create account</button><p id="autherror" class="small" style="color:#ff9aa5"></p></form></div></div>`;
+ window.authMode='register';
+ document.querySelector('#authform').onsubmit=async e=>{
+  e.preventDefault(); const email=document.querySelector('#pemail').value.trim().toLowerCase();
+  const password=document.querySelector('#ppassword').value; const err=document.querySelector('#autherror');err.textContent='Please wait…';
+  const submit=document.querySelector('#authsubmit');
+  submit.disabled=true; submit.textContent='Connecting…';
+  try{
+   let cred;
+   const authTask=(async()=>{
+   if(window.authMode==='register'){
+    cred=await auth.createUserWithEmailAndPassword(email,password);
+    const name=document.querySelector('#pname').value.trim(), uid=document.querySelector('#puid').value.trim();
+    await cred.user.updateProfile({displayName:name});
+    await db.collection('users').doc(cred.user.uid).set({name,email,uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   }else cred=await auth.signInWithEmailAndPassword(email,password);
+   return cred;
+   })();
+   let timeoutId;
+   const timeoutTask=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Connection is taking too long. Open Battle OP from an HTTPS website with internet access, then try again.')),20000);});
+   await Promise.race([authTask,timeoutTask]);
+   clearTimeout(timeoutId);
+   closeModal();
+  }catch(ex){err.textContent=ex.message;submit.disabled=false;submit.textContent=window.authMode==='register'?'Create account':'Sign in';}
+ };
+}
+async function forgotPassword(){
+ const email=document.querySelector('#pemail').value.trim().toLowerCase();
+ const err=document.querySelector('#autherror');
+ if(!email){err.textContent='Please enter your email address first.';document.querySelector('#pemail').focus();return;}
+ err.textContent='Sending password reset email…';
+ try{
+  await auth.sendPasswordResetEmail(email);
+  err.textContent='Password reset link sent. Check your inbox and spam folder.';
+ }catch(ex){
+  err.textContent=ex.code==='auth/user-not-found'
+   ? 'No account found for this email address.'
+   : ex.message;
+ }
+}
+function setAuthMode(mode){
+ window.authMode=mode;
+ document.querySelector('#namefield').classList.toggle('hidden',mode==='login');
+ document.querySelector('#uidfield').classList.toggle('hidden',mode==='login');
+ document.querySelector('#regtab').classList.toggle('active',mode==='register');
+ document.querySelector('#logtab').classList.toggle('active',mode==='login');
+ document.querySelector('#authsubmit').textContent=mode==='register'?'Create account':'Sign in';
+}
+function editProfile(){
+ if(!user){openAuth();return}
+ document.querySelector('#modalroot').innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">✕</button><h2>Edit Profile</h2><form id="editprofileform"><label>Player name</label><input id="editpname" required value="${esc(user.name||'')}"><label>Email address</label><input id="editpemail" type="email" required value="${esc(user.email||'')}"><label>Free Fire UID</label><input id="editpuid" required value="${esc(user.uid||'')}"><button style="width:100%;margin-top:16px">Save Changes</button></form></div></div>`;
+ document.querySelector('#editprofileform').onsubmit=e=>{e.preventDefault();user.name=document.querySelector('#editpname').value.trim();user.email=document.querySelector('#editpemail').value.trim().toLowerCase();user.uid=document.querySelector('#editpuid').value.trim();localStorage.setItem('bo_user',JSON.stringify(user));if(auth.currentUser)db.collection('users').doc(auth.currentUser.uid).set({name:user.name,uid:user.uid,email:user.email},{merge:true});closeModal();render()};
+}
+function logoutProfile(){if(confirm('Sign out?'))auth.signOut()}
+function closeModal(){document.querySelector('#modalroot').innerHTML=''}
+function details(id){let m=matches.find(x=>x.id===id);if(!m)return;let registered=user&&(user.joins||[]).includes(id);
+ let room=m.status==='LIVE'&&user&&user.email===ADMIN_EMAIL?`<p><b>Room ID:</b> ${esc(m.room||'Not set')}<br><b>Password:</b> ${esc(m.pass||'Not set')}</p>`:'';
+ document.querySelector('#modalroot').innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">✕</button><h2>${esc(m.name)}</h2><p>${statusTag(m.status)} <span class="muted">${esc(m.mode)} • ${esc(m.format)}</span></p><p class="muted">Slots: ${m.joined||0}/${m.slots}<br><span style="color:#ffffff">Entry fee: ${Number(m.fee||0)===0?'FREE':'₹'+Number(m.fee)}</span><br><span style="color:var(--green)">Prize pool: ${esc(m.prize||'Not announced')}</span><br>Schedule: ${m.time?new Date(m.time).toLocaleString():'To be announced'}</p>${room}<button style="width:100%" ${!user||registered||m.status!=='UPCOMING'||m.joined>=m.slots||Number(m.fee||0)>0?'disabled':''} onclick="joinMatch('${m.id}')">${!user?'Sign in to register':registered?'Registered ✓':Number(m.fee||0)>0?'Paid entry not enabled in demo':m.status!=='UPCOMING'?'Registration closed':'Register for free'}</button><p class="muted small">This demo does not collect payments. Entry fee is displayed only; registration is enabled only for free tournaments.</p></div></div>`;
+}
+function joinMatch(id){if(!user){closeModal();openAuth();return}let m=matches.find(x=>x.id===id);if(!m||m.status!=='UPCOMING'||m.joined>=m.slots)return;user.joins=user.joins||[];if(!user.joins.includes(id)){user.joins.push(id);m.joined=(m.joined||0)+1;localStorage.setItem('bo_user',JSON.stringify(user));save();if(auth.currentUser)db.collection('registrations').doc(auth.currentUser.uid+'_'+id).set({userId:auth.currentUser.uid,matchId:id,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>alert('Online registration failed: '+e.message))}closeModal();render()}
+function resetForm(){document.querySelector('#matchform').reset();document.querySelector('#editid').value='';document.querySelector('#mfee').value='0'}
+document.querySelector('#matchform').onsubmit=e=>{e.preventDefault();if(!user||user.email!==ADMIN_EMAIL){alert('Admin account required.');return}let id=document.querySelector('#editid').value;let old=matches.find(m=>m.id===id);let m={id:id||'m'+Date.now(),name:document.querySelector('#mname').value,mode:document.querySelector('#mmode').value,status:document.querySelector('#mstatus').value,format:document.querySelector('#mformat').value,time:document.querySelector('#mtime').value,slots:Number(document.querySelector('#mslots').value),joined:old?.joined||0,fee:Math.max(0,Number(document.querySelector('#mfee').value||0)),prize:document.querySelector('#mprize').value,room:document.querySelector('#mroom').value,pass:document.querySelector('#mpass').value};if(id)matches=matches.map(x=>x.id===id?m:x);else matches.unshift(m);save();resetForm();render();alert('Tournament saved.')};
+function editMatch(id){let m=matches.find(x=>x.id===id);if(!m)return;for(let [field,val] of Object.entries({editid:m.id,mname:m.name,mmode:m.mode,mstatus:m.status,mformat:m.format,mtime:m.time,mslots:m.slots,mfee:m.fee||0,mprize:m.prize,mroom:m.room,mpass:m.pass}))document.querySelector('#'+field).value=val||'';document.querySelector('#matchform').scrollIntoView({behavior:'smooth'})}
+function deleteMatch(id){if(!confirm('Delete this tournament?'))return;matches=matches.filter(m=>m.id!==id);save();render()}
+
+document.querySelectorAll('.bottom-nav button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.bottom-nav button').forEach(x=>x.classList.toggle('active',x===btn));
+ const target=btn.dataset.target;
+ if(target==='top')window.scrollTo({top:0,behavior:'smooth'});
+ else document.getElementById(target)?.scrollIntoView({behavior:'smooth',block:'start'});
+}));
+auth.onAuthStateChanged(async fbUser=>{
+ cloudReady=!!fbUser;
+ if(!fbUser){user=null;localStorage.removeItem('bo_user');render();return;}
+ try{
+  const snap=await db.collection('users').doc(fbUser.uid).get(); const data=snap.exists?snap.data():{};
+  user={name:data.name||fbUser.displayName||'Player',email:fbUser.email,uid:data.uid||'',joins:[]};
+  const regs=await db.collection('registrations').where('userId','==',fbUser.uid).get();
+  user.joins=regs.docs.map(d=>d.data().matchId);
+  localStorage.setItem('bo_user',JSON.stringify(user));
+  if(fbUser.email===ADMIN_EMAIL){
+   const cloudMatches=await db.collection('matches').get();
+   if(cloudMatches.empty && matches.length){
+    const batch=db.batch();
+    matches.forEach(m=>batch.set(db.collection('matches').doc(String(m.id)),{
+     id:String(m.id),name:m.name,mode:m.mode,status:m.status,format:m.format,
+     time:m.time||'',slots:Number(m.slots||0),joined:Number(m.joined||0),
+     fee:Number(m.fee||0),prize:m.prize||'',room:m.room||'',pass:m.pass||''
+    },{merge:true}));
+    await batch.commit();
+   }
+  }
+  render();
+ }catch(e){console.error(e);alert('Could not load/sync Battle OP data: '+e.message);}
+});
+db.collection('matches').onSnapshot(snap=>{
+ if(!snap.empty){matches=snap.docs.map(d=>d.data());localStorage.setItem('bo_matches',JSON.stringify(matches));render();}
+},e=>console.error('Matches listener error',e));
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
